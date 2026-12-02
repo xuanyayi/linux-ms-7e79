@@ -1,7 +1,7 @@
 {
-  "version": "7.3.6",
-  "release": "cachyos-7.3.6-1",
-  "sourceHash": "sha256-+1zoE7jFWhJ9wO1gNXL4JTxAGDnkU36A7q9lyyG4bz8=",
+  "version": "7.3.7",
+  "release": "cachyos-7.3.7-2",
+  "sourceHash": "sha256-SKwCKs8VnAwNbvmnmGjm/v3iDqp4sC79Ny1kYHxvjYY=",
   "configRev": "d16eb41f38a434414c4c8e9bfdc5a1c3d7c81ed5",
   "configHash": "sha256-MrPCAEv4ZAoaKA8M7qt6Q0dl600kbLgZEez/ES3eb1A="
 }
