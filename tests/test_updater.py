@@ -65,10 +65,13 @@ class SourcePolicyTests(unittest.TestCase):
                 urllib.request.Request("https://github.com/file"), None, 302, "Found", {}, "https://evil.example/file")
 
     def test_accepts_only_valid_approved_signer(self):
-        updater.verify_signature_status(0, VALID)
+        for fingerprint in updater.SIGNERS.values():
+            with self.subTest(fingerprint=fingerprint):
+                updater.verify_signature_status(0, VALID.replace(FINGERPRINT, fingerprint))
         for code, status in [(1, VALID), (0, ""), (0, VALID.replace(FINGERPRINT, "F" * 40)),
                              (0, VALID + "[GNUPG:] EXPKEYSIG expired\n"),
-                             (0, VALID + "[GNUPG:] BADSIG bad\n")]:
+                             (0, VALID + "[GNUPG:] BADSIG bad\n"),
+                             (0, "[GNUPG:] NO_PUBKEY 886DC30D41BCA90F\n")]:
             with self.subTest(code=code, status=status), self.assertRaises(ValueError):
                 updater.verify_signature_status(code, status)
 

@@ -18,6 +18,7 @@ MANIFEST = ROOT / "kernel/sources.json"
 API = "https://api.github.com/repos/CachyOS"
 SIGNERS = {
     "ptr1337.asc": "E8B9AA39F054E30E8290D492C3C4820857F654FE",
+    "ptr1337-cachyos.asc": "FA8F4EED8E0A3C02E087A18E886DC30D41BCA90F",
     "naim.asc": "E18447AC260021D31F3FF6C4C8A2A4774B8B63C4",
 }
 HOSTS = {
@@ -203,9 +204,15 @@ def verify_sources(manifest):
 
 def verify_signature_status(returncode, status):
     bad = ("BADSIG", "ERRSIG", "REVKEYSIG", "EXPKEYSIG", "EXPSIG",
-           "KEYEXPIRED", "SIGEXPIRED", "KEYREVOKED")
-    if returncode or any(f"[GNUPG:] {flag} " in status for flag in bad):
-        raise ValueError("Source signature verification failed")
+           "KEYEXPIRED", "SIGEXPIRED", "KEYREVOKED", "NO_PUBKEY")
+    reasons = [
+        line.removeprefix("[GNUPG:] ").strip()
+        for line in status.splitlines()
+        if any(line.startswith(f"[GNUPG:] {flag} ") for flag in bad)
+    ]
+    if returncode or reasons:
+        detail = f": {'; '.join(reasons)}" if reasons else f" (gpg exit {returncode})"
+        raise ValueError(f"Source signature verification failed{detail}")
     valid = [line.split() for line in status.splitlines() if line.startswith("[GNUPG:] VALIDSIG ")]
     if (len(valid) != 1 or len(valid[0]) < 12
             or not ({valid[0][2], valid[0][-1]} & set(SIGNERS.values()))):
